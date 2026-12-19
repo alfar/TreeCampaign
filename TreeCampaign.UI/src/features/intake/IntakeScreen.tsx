@@ -13,6 +13,7 @@ import TransferOrderForm from "./TransferOrderForm";
 import UndoTransferForm from "./UndoTransferForm";
 import UnwashableOrderForm from "./UnwashableOrderForm";
 import PendingOrderForm from "./PendingOrderForm";
+import MatchPendingOrderPicker from "./MatchPendingOrderPicker";
 import DeletedOrderForm from "./DeletedOrderForm";
 import WashOrderForm from "./WashOrderForm";
 import NavigationPage from "../../shared/components/NavigationPage";
@@ -257,6 +258,13 @@ export default function IntakeScreen() {
     setSelectedOrderId(null);
   };
 
+  // The matched payment order is deleted server-side (no event), so drop it locally;
+  // the pending order flips to Washed via the OrderWashed event.
+  const handlePaymentMatched = (paymentOrderId: string) => {
+    setOrders((prev) => prev.filter((o) => o.id !== paymentOrderId));
+    setSelectedOrderId(null);
+  };
+
   const handleDeletedOrRestored = () => {
     setSelectedOrderId(null);
   };
@@ -478,6 +486,12 @@ export default function IntakeScreen() {
                 onWashed={handleWashed}
                 onMarkedUnwashable={handleMarkedUnwashable}
               />
+              <MatchPendingOrderPicker
+                order={selectedOrder}
+                pendingOrders={pendingOrders}
+                campaignId={campaignId!}
+                onMatched={handlePaymentMatched}
+              />
             </div>
           )}
           {!showCreateForm &&
@@ -565,6 +579,12 @@ export default function IntakeScreen() {
                   onRefunded={handleUnwashableResolved}
                   onDonated={handleUnwashableResolved}
                   onUndone={handleUnwashableResolved}
+                />
+                <MatchPendingOrderPicker
+                  order={selectedOrder}
+                  pendingOrders={pendingOrders}
+                  campaignId={campaignId!}
+                  onMatched={handlePaymentMatched}
                 />
               </div>
             )}

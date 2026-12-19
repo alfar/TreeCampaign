@@ -1,5 +1,6 @@
 import type { Order, OrderType } from "../../shared/api/models/order";
 import { DEFAULT_PRICE_PER_TREE } from "../../shared/campaignPricing";
+import { StreetAddress } from "../../shared/components/StreetAddress";
 import {
   BanknotesIcon,
   CheckCircleIcon,
@@ -88,10 +89,12 @@ const STATE_CONFIG: Record<
 };
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("da-DK", {
+  return new Date(iso).toLocaleString("da-DK", {
     day: "numeric",
     month: "short",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -119,9 +122,9 @@ export default function OrderCard({ order, selected, onClick, territoryName, pri
         </div>
       </div>
 
-      {order.address && (
+      {order.streetId && (
         <p className="mt-2 text-sm font-medium text-gray-800">
-          {order.address.displayName} {order.address.houseNumber}
+          <StreetAddress streetId={order.streetId} houseNumber={order.houseNumber} />
         </p>
       )}
 

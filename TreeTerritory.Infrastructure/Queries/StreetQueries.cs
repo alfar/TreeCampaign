@@ -10,6 +10,7 @@ public interface IStreetQueries
     Task<IEnumerable<Street>> GetByZipCodeAsync(ZipCode zipCode, CancellationToken cancellationToken);
     Task<Street?> GetByNameAndZipCodeAsync(string name, ZipCode zipCode, CancellationToken cancellationToken);
     Task<IEnumerable<Street>> GetByTerritoryAsync(TerritoryId territoryId, CancellationToken cancellationToken);
+    Task<IEnumerable<Street>> GetByIdsAsync(IReadOnlyCollection<StreetId> ids, CancellationToken cancellationToken);
 }
 
 public class StreetQueries : IStreetQueries
@@ -33,6 +34,11 @@ public class StreetQueries : IStreetQueries
                 && _context.Neighborhoods.Any(n => n.Id == section.NeighborhoodId && n.TerritoryId == territoryId)))
             .OrderBy(street => street.Name)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IEnumerable<Street>> GetByIdsAsync(IReadOnlyCollection<StreetId> ids, CancellationToken cancellationToken)
+    {
+        return await _context.Streets.Where(street => ids.Contains(street.Id)).ToListAsync(cancellationToken);
     }
 
     public async Task<Street?> GetByNameAndZipCodeAsync(string name, ZipCode zipCode, CancellationToken cancellationToken)

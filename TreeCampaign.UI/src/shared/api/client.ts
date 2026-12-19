@@ -173,6 +173,14 @@ export async function undoMarkOrderUnwashable(campaignId: string, orderId: strin
   });
 }
 
+export async function matchPendingOrder(campaignId: string, orderId: string, pendingOrderId: string): Promise<Response> {
+  return fetch(`/api/campaigns/${campaignId}/orders/${orderId}/match-pending`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pendingOrderId }),
+  });
+}
+
 export async function deleteOrder(campaignId: string, orderId: string): Promise<Response> {
   return fetch(`/api/campaigns/${campaignId}/orders/${orderId}/delete`, {
     method: 'POST',
@@ -206,6 +214,11 @@ export async function revalidateCampaignOrders(campaignId: string): Promise<Resp
 export async function getStreetsByZipCode(zipCode: string): Promise<Street[]> {
   const res = await fetch(apiUrl(`/api/streets/${zipCode}`));
   return res.json();
+}
+
+export async function getStreetsByIds(ids: string[]): Promise<Street[]> {
+  const query = ids.map((id) => `ids=${encodeURIComponent(id)}`).join('&');
+  return fetchJson<Street[]>(`/api/streets?${query}`);
 }
 
 export async function createStreet(name: string, zipCode: string): Promise<Street> {

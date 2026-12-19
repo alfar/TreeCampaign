@@ -5,6 +5,8 @@ namespace Intake.Domain.Orders.Services;
 
 public class CsvPaymentParser : ICsvPaymentParser
 {
+    private const string TransactionTypeColumn = "Transaction Type";
+    private const string PaymentTransactionType = "Betaling";
     private const string AmountColumn = "Amount";
     private const string TimestampColumn = "Timestamp";
     private const string MessageColumn = "Message";
@@ -34,6 +36,11 @@ public class CsvPaymentParser : ICsvPaymentParser
                 results.Add(new PaymentParsingFailed(lineNumber, "Uventet antal kolonner"));
                 continue;
             }
+
+            // Fee rows ("Gebyr") accompany each payment; they are not orders.
+            if (columnIndex.TryGetValue(TransactionTypeColumn, out var typeIndex)
+                && !row[typeIndex].Trim().Equals(PaymentTransactionType, StringComparison.OrdinalIgnoreCase))
+                continue;
 
             var amountText = row[columnIndex[AmountColumn]].Replace(",", ".");
             if (!decimal.TryParse(amountText, NumberStyles.Number, CultureInfo.InvariantCulture, out var amountValue) || amountValue <= 0)

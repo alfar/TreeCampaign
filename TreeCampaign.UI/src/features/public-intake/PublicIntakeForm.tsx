@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   apiUrl,
   createPendingOrder,
@@ -14,7 +14,6 @@ import { DEFAULT_PRICE_PER_TREE } from "../../shared/campaignPricing";
 import {
   AddressPicker,
   type Address,
-  type AddressPickerHandle,
 } from "../../shared/components/AddressPicker";
 import {
   CheckIcon,
@@ -30,6 +29,44 @@ const STEPS: { id: Step; label: string }[] = [
   { id: 2, label: "Antal" },
   { id: 3, label: "Betaling" },
 ];
+
+// The order flow survives a reload (e.g. returning from the MobilePay app) via sessionStorage.
+interface Snapshot {
+  step: Step;
+  zipCode: string;
+  streetName: string;
+  houseNumber: string;
+  resolvedAddress: ResolvedStreetSectionAddress | null;
+  resolvedKey: string | null;
+  treeCount: number;
+  senderName: string;
+  senderPhoneNumber: string;
+  email: string;
+  emailConsent: boolean;
+  orderResult: PendingOrderResult | null;
+  paymentCode: string | null;
+  submittedKey: string | null;
+}
+
+const storageKey = (campaignId: string) => `public-intake:${campaignId}`;
+
+function loadSnapshot(campaignId: string): Snapshot | null {
+  try {
+    const raw = sessionStorage.getItem(storageKey(campaignId));
+    if (!raw) return null;
+    const snap = JSON.parse(raw) as Snapshot;
+    if (snap.step === 2 && !snap.resolvedAddress) snap.step = 1;
+    if (
+      snap.step === 3 &&
+      !(snap.resolvedAddress && snap.orderResult && snap.paymentCode)
+    ) {
+      snap.step = snap.resolvedAddress ? 2 : 1;
+    }
+    return snap;
+  } catch {
+    return null;
+  }
+}
 
 function Stepper({
   current,
@@ -127,6 +164,13 @@ const inputClass =
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Exactly 8 digits, optionally prefixed with +45 or 0045 (whitespace already removed).
+const PHONE_PATTERN = /^(?:\+45|0045)?\d{8}$/;
+
+function cleanPhoneNumber(value: string): string {
+  return value.replace(/\s+/g, "");
+}
+
 const EMAIL_CONSENT_TEXT =
   "Ja tak, 1. Silkeborg Spejdergruppe må gerne sende mig en takke-mail i januar og 1-2 påmindelser om indhentning af juletræer næste år.";
 
@@ -180,34 +224,57 @@ export default function PublicIntakeForm({
 }: {
   campaignId: string;
 }) {
-  const [step, setStep] = useState<Step>(1);
-  const addressPickerRef = useRef<AddressPickerHandle>(null);
+  const [restored] = useState(() => loadSnapshot(campaignId));
+  const [restoredAddress, setRestoredAddress] = useState(
+    restored && restored.streetName
+      ? {
+          zipCode: restored.zipCode,
+          streetName: restored.streetName,
+          houseNumber: restored.houseNumber,
+        }
+      : null,
+  );
+  const [pickerKey, setPickerKey] = useState(0);
+  const [step, setStep] = useState<Step>(restored?.step ?? 1);
   const [territoryId, setTerritoryId] = useState<string | null>(null);
   const [streets, setStreets] = useState<Street[]>([]);
-  const [streetName, setStreetName] = useState("");
-  const [zipCode, setZipCode] = useState("");
+  const [streetName, setStreetName] = useState(restored?.streetName ?? "");
+  const [zipCode, setZipCode] = useState(restored?.zipCode ?? "");
   const [isStreetSelected, setIsStreetSelected] = useState(false);
-  const [houseNumber, setHouseNumber] = useState("");
+  const [houseNumber, setHouseNumber] = useState(restored?.houseNumber ?? "");
   const [isLoadingTerritory, setIsLoadingTerritory] = useState(true);
   const [isLoadingStreets, setIsLoadingStreets] = useState(false);
   const [isValidatingAddress, setIsValidatingAddress] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [resolvedAddress, setResolvedAddress] =
-    useState<ResolvedStreetSectionAddress | null>(null);
+    useState<ResolvedStreetSectionAddress | null>(
+      restored?.resolvedAddress ?? null,
+    );
+  const [resolvedKey, setResolvedKey] = useState<string | null>(
+    restored?.resolvedKey ?? null,
+  );
 
-  const [treeCount, setTreeCount] = useState(1);
+  const [treeCount, setTreeCount] = useState(restored?.treeCount ?? 1);
   const [pricePerTree, setPricePerTree] = useState(DEFAULT_PRICE_PER_TREE);
-  const [senderName, setSenderName] = useState("");
-  const [senderPhoneNumber, setSenderPhoneNumber] = useState("");
-  const [email, setEmail] = useState("");
-  const [emailConsent, setEmailConsent] = useState(false);
+  const [senderName, setSenderName] = useState(restored?.senderName ?? "");
+  const [senderPhoneNumber, setSenderPhoneNumber] = useState(
+    restored?.senderPhoneNumber ?? "",
+  );
+  const [email, setEmail] = useState(restored?.email ?? "");
+  const [emailConsent, setEmailConsent] = useState(
+    restored?.emailConsent ?? false,
+  );
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderResult, setOrderResult] = useState<PendingOrderResult | null>(
-    null,
+    restored?.orderResult ?? null,
   );
-  const [paymentCode, setPaymentCode] = useState<string | null>(null);
-  const [submittedKey, setSubmittedKey] = useState<string | null>(null);
+  const [paymentCode, setPaymentCode] = useState<string | null>(
+    restored?.paymentCode ?? null,
+  );
+  const [submittedKey, setSubmittedKey] = useState<string | null>(
+    restored?.submittedKey ?? null,
+  );
 
   const selectedStreet = useMemo(
     () =>
@@ -225,6 +292,58 @@ export default function PublicIntakeForm({
     isStreetSelected && streetName.trim().length > 0 && !selectedStreet;
 
   const totalAmount = treeCount * pricePerTree;
+  const addressKey = `${zipCode.trim()}|${streetName.trim().toLowerCase()}|${houseNumber.trim().toLowerCase()}`;
+
+  useEffect(() => {
+    const pristine =
+      !streetName &&
+      !houseNumber &&
+      !senderName &&
+      !senderPhoneNumber &&
+      !email &&
+      !resolvedAddress;
+    try {
+      if (pristine) {
+        sessionStorage.removeItem(storageKey(campaignId));
+        return;
+      }
+      const snapshot: Snapshot = {
+        step,
+        zipCode,
+        streetName,
+        houseNumber,
+        resolvedAddress,
+        resolvedKey,
+        treeCount,
+        senderName,
+        senderPhoneNumber,
+        email,
+        emailConsent,
+        orderResult,
+        paymentCode,
+        submittedKey,
+      };
+      sessionStorage.setItem(storageKey(campaignId), JSON.stringify(snapshot));
+    } catch {
+      // Storage unavailable (private mode / quota): the form just won't survive a reload.
+    }
+  }, [
+    campaignId,
+    step,
+    zipCode,
+    streetName,
+    houseNumber,
+    resolvedAddress,
+    resolvedKey,
+    treeCount,
+    senderName,
+    senderPhoneNumber,
+    email,
+    emailConsent,
+    orderResult,
+    paymentCode,
+    submittedKey,
+  ]);
 
   useEffect(() => {
     let cancelled = false;
@@ -295,12 +414,15 @@ export default function PublicIntakeForm({
   }, []);
 
   // A changed address invalidates the resolved address and any order made for the old one.
+  // Compared against the address it was resolved for, so a restored snapshot isn't wiped on mount.
   useEffect(() => {
+    if (resolvedKey === null || addressKey === resolvedKey) return;
     setResolvedAddress(null);
+    setResolvedKey(null);
     setOrderResult(null);
     setPaymentCode(null);
     setSubmittedKey(null);
-  }, [selectedStreetId, zipCode, houseNumber]);
+  }, [addressKey, resolvedKey]);
 
   const goToStep = (target: Step) => {
     setValidationError(null);
@@ -329,6 +451,7 @@ export default function PublicIntakeForm({
         houseNumber.trim(),
       );
       setResolvedAddress(data);
+      setResolvedKey(addressKey);
       setStep(2);
     } catch {
       setValidationError("Vi henter desværre ikke juletræer på din adresse.");
@@ -340,11 +463,22 @@ export default function PublicIntakeForm({
   const trimmedEmail = email.trim();
   // The email is only used when the consent box is ticked; unticking discards it.
   const emailInvalid = emailConsent && !EMAIL_PATTERN.test(trimmedEmail);
-  const orderKey = `${treeCount}|${senderName.trim()}|${senderPhoneNumber.trim()}|${emailConsent ? trimmedEmail : ""}`;
+  const orderKey = `${treeCount}|${senderName.trim()}|${cleanPhoneNumber(senderPhoneNumber)}|${emailConsent ? trimmedEmail : ""}`;
+
+  const cleanedPhoneNumber = cleanPhoneNumber(senderPhoneNumber);
+  const phoneInvalid = !PHONE_PATTERN.test(cleanedPhoneNumber);
+  const senderMissing = senderName.trim().length === 0 || phoneInvalid;
 
   const handleSubmitOrder = async () => {
     if (!resolvedAddress) {
       setValidationError("Check først adressen før du fortsætter.");
+      return;
+    }
+
+    if (senderMissing) {
+      setValidationError(
+        "Indtast navn og et gyldigt telefonnummer (8 cifre, evt. med +45).",
+      );
       return;
     }
 
@@ -365,7 +499,7 @@ export default function PublicIntakeForm({
     try {
       const created = await createPendingOrder(campaignId, {
         senderName: senderName.trim() || "",
-        senderPhoneNumber: senderPhoneNumber.trim() || null,
+        senderPhoneNumber: cleanedPhoneNumber,
         amount: totalAmount,
         streetId: resolvedAddress.streetId,
         streetSectionId: resolvedAddress.streetSectionId,
@@ -392,6 +526,7 @@ export default function PublicIntakeForm({
     setStreetName("");
     setHouseNumber("");
     setResolvedAddress(null);
+    setResolvedKey(null);
     setOrderResult(null);
     setPaymentCode(null);
     setSubmittedKey(null);
@@ -400,7 +535,8 @@ export default function PublicIntakeForm({
     setSenderPhoneNumber("");
     setEmail("");
     setEmailConsent(false);
-    addressPickerRef.current?.reset();
+    setRestoredAddress(null);
+    setPickerKey((key) => key + 1);
   };
 
   const canValidateAddress =
@@ -456,8 +592,10 @@ export default function PublicIntakeForm({
                 <p className="text-sm text-gray-500">Henter gader…</p>
               ) : (
                 <AddressPicker
-                  ref={addressPickerRef}
-                  defaultZipCode={defaultZipCode}
+                  key={pickerKey}
+                  defaultZipCode={restoredAddress?.zipCode ?? defaultZipCode}
+                  defaultStreetName={restoredAddress?.streetName ?? ""}
+                  defaultHouseNumber={restoredAddress?.houseNumber ?? ""}
                   onChange={handleAddressChange}
                 />
               )}
@@ -542,10 +680,11 @@ export default function PublicIntakeForm({
 
                   <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                      Navn (valgfrit)
+                      Navn
                     </label>
                     <input
                       type="text"
+                      required
                       autoComplete="name"
                       value={senderName}
                       onChange={(event) => setSenderName(event.target.value)}
@@ -556,10 +695,11 @@ export default function PublicIntakeForm({
 
                   <div>
                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                      Telefon (valgfrit)
+                      Telefon
                     </label>
                     <input
                       type="tel"
+                      required
                       autoComplete="tel"
                       value={senderPhoneNumber}
                       onChange={(event) =>
@@ -568,6 +708,12 @@ export default function PublicIntakeForm({
                       className={inputClass}
                       placeholder="12345678"
                     />
+                    {phoneInvalid && senderPhoneNumber.trim().length > 0 && (
+                      <p className="mt-1 text-sm text-red-600">
+                        Telefonnummeret skal være 8 cifre (evt. med +45 eller
+                        0045 foran).
+                      </p>
+                    )}
                   </div>
 
                   <div className="mt-2">
@@ -611,7 +757,7 @@ export default function PublicIntakeForm({
                   <button
                     type="button"
                     onClick={handleSubmitOrder}
-                    disabled={isSubmitting || emailInvalid}
+                    disabled={isSubmitting || emailInvalid || senderMissing}
                     className="w-full rounded-lg bg-green-700 px-4 py-3 text-base font-medium text-white disabled:cursor-not-allowed disabled:bg-green-300 sm:w-auto"
                   >
                     {isSubmitting ? "Opretter bestilling…" : "Opret bestilling"}
@@ -627,7 +773,7 @@ export default function PublicIntakeForm({
                     street: selectedStreet?.name ?? "",
                     houseNumber: resolvedAddress?.houseNumber ?? "",
                     name: senderName,
-                    phoneNumber: senderPhoneNumber,
+                    phoneNumber: cleanedPhoneNumber,
                     numberOfTrees: treeCount,
                   }}
                 />
