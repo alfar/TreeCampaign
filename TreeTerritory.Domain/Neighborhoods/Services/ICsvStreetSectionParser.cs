@@ -15,7 +15,8 @@ public sealed record ParsedStreetSection(
     TrailerSize MaxTrailerSize,
     string NeighborhoodName,
     int SortOrder,
-    Direction Direction) : StreetSectionParsingResult;
+    Direction Direction,
+    Guid? StreetSectionId = null) : StreetSectionParsingResult;
 
 public sealed record StreetSectionParsingFailed(int LineNumber, string Reason) : StreetSectionParsingResult;
 

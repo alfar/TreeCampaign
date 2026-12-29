@@ -4,6 +4,8 @@ using TreeTerritory.Domain.Neighborhoods.Services;
 using TreeTerritory.Domain.Neighborhoods.ValueObjects;
 using TreeTerritory.Domain.Streets;
 using TreeTerritory.Domain.Streets.ValueObjects;
+using TreeTerritory.Domain.StreetSections;
+using TreeTerritory.Domain.StreetSections.ValueObjects;
 using TreeTerritory.Domain.Territories.ValueObjects;
 using TreeTerritory.Infrastructure;
 using TreeTerritory.Infrastructure.Queries;
@@ -14,6 +16,7 @@ public record StreetSectionImportFailure(int LineNumber, string Reason);
 
 public record StreetSectionImportSummary(
     int ImportedCount,
+    int UpdatedCount,
     int SkippedExistingCount,
     IReadOnlyList<StreetSectionImportFailure> Failures);
 
@@ -50,10 +53,20 @@ public class StreetSectionImportService(
         var neighborhoodRepository = unitOfWork.GetRepository<Neighborhood, NeighborhoodId>();
         var streetRepository = unitOfWork.GetRepository<Street, StreetId>();
 
+        // Preload every neighborhood of the territory so rows can be matched against existing sections (by Id or by range).
         var neighborhoodsByName = new Dictionary<string, Neighborhood>(StringComparer.OrdinalIgnoreCase);
+        var sectionsById = new Dictionary<StreetSectionId, (Neighborhood Neighborhood, StreetSection Section)>();
+        foreach (var existing in await neighborhoodQueries.GetAllByTerritoryIdAsync(territoryId, cancellationToken))
+        {
+            neighborhoodsByName.TryAdd(existing.Name, existing);
+            foreach (var section in existing.StreetSections)
+                sectionsById[section.Id] = (existing, section);
+        }
+
         var streetsByName = new Dictionary<string, Street?>(StringComparer.OrdinalIgnoreCase);
 
         var importedCount = 0;
+        var updatedCount = 0;
         var skippedExistingCount = 0;
 
         foreach (var row in rows)
@@ -83,26 +96,72 @@ public class StreetSectionImportService(
 
             if (!neighborhoodsByName.TryGetValue(row.NeighborhoodName, out var neighborhood))
             {
-                neighborhood = await neighborhoodQueries.GetByNameAsync(territoryId, row.NeighborhoodName, cancellationToken);
-                if (neighborhood is null)
-                {
-                    neighborhood = Neighborhood.Create(territoryId, row.NeighborhoodName);
-                    neighborhoodRepository.Add(neighborhood);
-                }
-
+                neighborhood = Neighborhood.Create(territoryId, row.NeighborhoodName);
+                neighborhoodRepository.Add(neighborhood);
                 neighborhoodsByName[row.NeighborhoodName] = neighborhood;
             }
 
-            var alreadyExists = neighborhood.StreetSections.Any(section =>
-                section.StreetId == street.Id &&
-                section.EvenStartHouseNumber == row.EvenStartHouseNumber &&
-                section.EvenEndHouseNumber == row.EvenEndHouseNumber &&
-                section.OddStartHouseNumber == row.OddStartHouseNumber &&
-                section.OddEndHouseNumber == row.OddEndHouseNumber);
-
-            if (alreadyExists)
+            StreetSection? match = null;
+            if (row.StreetSectionId is { } rowId)
             {
-                skippedExistingCount++;
+                if (!sectionsById.TryGetValue(StreetSectionId.From(rowId), out var found))
+                {
+                    failures.Add(new StreetSectionImportFailure(row.LineNumber, "Id'et findes ikke i dette territorium"));
+                    continue;
+                }
+
+                if (found.Section.StreetId != street.Id)
+                {
+                    failures.Add(new StreetSectionImportFailure(row.LineNumber, "Vejnavnet kan ikke ændres på et eksisterende vejstykke"));
+                    continue;
+                }
+
+                if (found.Neighborhood.Id != neighborhood.Id)
+                {
+                    failures.Add(new StreetSectionImportFailure(row.LineNumber, "Et eksisterende vejstykke kan ikke flyttes til et andet kvarter"));
+                    continue;
+                }
+
+                match = found.Section;
+            }
+            else
+            {
+                match = neighborhood.StreetSections.FirstOrDefault(section =>
+                    section.StreetId == street.Id &&
+                    section.EvenStartHouseNumber == row.EvenStartHouseNumber &&
+                    section.EvenEndHouseNumber == row.EvenEndHouseNumber &&
+                    section.OddStartHouseNumber == row.OddStartHouseNumber &&
+                    section.OddEndHouseNumber == row.OddEndHouseNumber);
+            }
+
+            if (match is not null)
+            {
+                var unchanged =
+                    match.EvenStartHouseNumber == row.EvenStartHouseNumber &&
+                    match.EvenEndHouseNumber == row.EvenEndHouseNumber &&
+                    match.OddStartHouseNumber == row.OddStartHouseNumber &&
+                    match.OddEndHouseNumber == row.OddEndHouseNumber &&
+                    match.SortOrder == row.SortOrder &&
+                    match.Direction == row.Direction &&
+                    match.MaxTrailerSize == row.MaxTrailerSize;
+
+                if (unchanged)
+                {
+                    skippedExistingCount++;
+                    continue;
+                }
+
+                neighborhood.UpdateStreetSection(
+                    match.Id,
+                    row.EvenStartHouseNumber,
+                    row.EvenEndHouseNumber,
+                    row.OddStartHouseNumber,
+                    row.OddEndHouseNumber,
+                    row.SortOrder,
+                    row.Direction,
+                    row.MaxTrailerSize);
+
+                updatedCount++;
                 continue;
             }
 
@@ -121,6 +180,6 @@ public class StreetSectionImportService(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new StreetSectionImportSummary(importedCount, skippedExistingCount, failures);
+        return new StreetSectionImportSummary(importedCount, updatedCount, skippedExistingCount, failures);
     }
 }

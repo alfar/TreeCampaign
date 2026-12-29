@@ -15,10 +15,11 @@ public class CsvStreetSectionParser : ICsvStreetSectionParser
     private const string NeighborhoodColumn = "Kvarter";
     private const string SortOrderColumn = "Rækkefølge";
     private const string DirectionColumn = "Sortering";
+    internal const string IdColumn = "Id"; // optional; written by the exporter so a re-import updates instead of duplicating
 
     public IReadOnlyList<StreetSectionParsingResult> Parse(string csvContent)
     {
-        var lines = csvContent.ReplaceLineEndings("\n").Split('\n');
+        var lines = csvContent.TrimStart('\uFEFF').ReplaceLineEndings("\n").Split('\n');
         if (lines.Length < 2)
             return [];
 
@@ -96,6 +97,22 @@ public class CsvStreetSectionParser : ICsvStreetSectionParser
                 continue;
             }
 
+            Guid? streetSectionId = null;
+            if (columnIndex.TryGetValue(IdColumn, out var idIndex))
+            {
+                var idText = row[idIndex].Trim();
+                if (idText.Length > 0)
+                {
+                    if (!Guid.TryParse(idText, out var parsedId))
+                    {
+                        results.Add(new StreetSectionParsingFailed(lineNumber, $"Kunne ikke læse '{IdColumn}': '{idText}'"));
+                        continue;
+                    }
+
+                    streetSectionId = parsedId;
+                }
+            }
+
             results.Add(new ParsedStreetSection(
                 lineNumber,
                 streetName,
@@ -106,7 +123,8 @@ public class CsvStreetSectionParser : ICsvStreetSectionParser
                 trailerSize,
                 neighborhoodName,
                 sortOrder,
-                direction));
+                direction,
+                streetSectionId));
         }
 
         return results;

@@ -5,6 +5,7 @@ export interface StreetSectionImportFailure {
 
 export interface StreetSectionImportSummary {
   importedCount: number;
+  updatedCount: number;
   skippedExistingCount: number;
   failures: StreetSectionImportFailure[];
 }

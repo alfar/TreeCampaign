@@ -375,6 +375,14 @@ export async function importStreetSections(territoryId: string, file: File): Pro
   return res.json();
 }
 
+export async function exportStreetSections(territoryId: string): Promise<{ blob: Blob; fileName: string }> {
+  const res = await fetch(`/api/Territories/${territoryId}/export-street-sections`);
+  if (!res.ok) throw new Error(`Export failed: ${res.status}`);
+  const disposition = res.headers.get('Content-Disposition') ?? '';
+  const fileName = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1] ?? 'vejstykker.csv';
+  return { blob: await res.blob(), fileName };
+}
+
 export async function getNeighborhoods(territoryId: string): Promise<Neighborhood[]> {
   const res = await fetch(`/api/Territories/${territoryId}/neighborhoods`);
   return res.json();

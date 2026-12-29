@@ -59,9 +59,15 @@ export default function ImportStreetSectionsForm({ territoryId, onImported }: Im
             {summary.importedCount} vejstykke(r) importeret
           </p>
 
+          {summary.updatedCount > 0 && (
+            <p className="text-blue-700">
+              {summary.updatedCount} eksisterende vejstykke(r) opdateret
+            </p>
+          )}
+
           {summary.skippedExistingCount > 0 && (
             <p className="text-gray-700">
-              {summary.skippedExistingCount} sprunget over (fandtes allerede)
+              {summary.skippedExistingCount} uændret(e) (fandtes allerede)
             </p>
           )}
 

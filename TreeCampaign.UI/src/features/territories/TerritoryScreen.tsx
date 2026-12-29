@@ -5,6 +5,7 @@ import {
   getNeighborhoods,
   getStreetsByZipCode,
   deleteStreetSection,
+  exportStreetSections,
 } from "../../shared/api/client";
 import type { Territory } from "../../shared/api/models/territory";
 import type { Neighborhood } from "../../shared/api/models/neighborhood";
@@ -55,6 +56,21 @@ export default function TerritoryScreen() {
   const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
   const [deletingSectionId, setDeletingSectionId] = useState<string | null>(null);
 
+  const handleExport = async () => {
+    if (!territory) return;
+    try {
+      const { blob, fileName } = await exportStreetSections(territory.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Eksport fejlede. Prøv igen.");
+    }
+  };
+
   const handleDeleteSection = async (neighborhoodId: string, sectionId: string) => {
     if (!territory) return;
     setDeletingSectionId(sectionId);
@@ -100,6 +116,9 @@ export default function TerritoryScreen() {
             </p>
           </div>
           <div className="flex gap-2">
+            <Button variant="secondary" onClick={handleExport}>
+              Eksportér CSV
+            </Button>
             {!showImport && (
               <Button variant="secondary" onClick={() => setShowImport(true)}>
                 Importér CSV

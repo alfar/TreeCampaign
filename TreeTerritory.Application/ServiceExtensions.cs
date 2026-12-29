@@ -10,7 +10,9 @@ public static class ServiceExtensions
     public static IServiceCollection AddTreeTerritoryServices(this IServiceCollection services)
     {
         services.AddScoped<ICsvStreetSectionParser, CsvStreetSectionParser>();
+        services.AddScoped<ICsvStreetSectionExporter, CsvStreetSectionExporter>();
         services.AddScoped<IStreetSectionImportService, StreetSectionImportService>();
+        services.AddScoped<IStreetSectionExportService, StreetSectionExportService>();
 
         services.AddHttpClient<IAddressLookupClient, AdressevaelgerClient>();
 

@@ -26,6 +26,11 @@ public static class EndpointExtensions
             .RequireAuthorization(AuthPolicies.ScoutGroupMember)
             .DisableAntiforgery();
 
+        app.MapGroup("/territories/{territoryId:guid}")
+            .MapGet("/export-street-sections", ExportStreetSectionsEndpoint.Handle)
+            .WithTags("Territories")
+            .RequireAuthorization(AuthPolicies.ScoutGroupMember);
+
         return app;
     }
 

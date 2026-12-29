@@ -19,17 +19,18 @@ BaseIntermediateOutputPath=<PATH>obj/
 BaseOutputPath=bin/
 DebugSymbols=true
 HotReloadBrowserToolsEnabled=false
-IntermediateOutputPath=obj/Debug/net10.0/
+IntermediateOutputPath=obj/Release/net10.0/
 MaxSupportedLangVersion=14.0
-Optimize=false
+MetadataUpdaterSupport=false
+Optimize=true
 OutputType=Exe
 ProjectAssetsFile=<PATH>obj/project.assets.json
 RootNamespace=TreeCampaign.Api
 TargetFramework=net10.0
 TargetFrameworkIdentifier=.NETCoreApp
 TargetFrameworkVersion=v10.0
-TargetPath=<PATH>bin/Debug/net10.0/TreeCampaign.Api.dll
-TargetRefPath=<PATH>obj/Debug/net10.0/ref/TreeCampaign.Api.dll
+TargetPath=<PATH>bin/Release/net10.0/TreeCampaign.Api.dll
+TargetRefPath=<PATH>obj/Release/net10.0/ref/TreeCampaign.Api.dll
 TemporaryDependencyNodeTargetIdentifier=net10.0
 
 [commandLineArguments]
@@ -41,16 +42,16 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 /nostdlib+
 /errorreport:prompt
 /warn:10
-/define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER
+/define:TRACE;RELEASE;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER
 /highentropyva+
 /nullable:enable
 /features:"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated"
 /debug+
 /debug:portable
 /filealign:512
-/optimize-
-/out:obj/Debug/net10.0/TreeCampaign.Api.dll
-/refout:obj/Debug/net10.0/refint/TreeCampaign.Api.dll
+/optimize+
+/out:obj/Release/net10.0/TreeCampaign.Api.dll
+/refout:obj/Release/net10.0/refint/TreeCampaign.Api.dll
 /target:exe
 /warnaserror-
 /utf8output
@@ -86,7 +87,7 @@ JsonConverters/
  TerritoryRefJsonConverter.cs
  TreeCountDeltaJsonConverter.cs
  TreeCountJsonConverter.cs
-obj/Debug/net10.0/
+obj/Release/net10.0/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  TreeCampaign.Api.AssemblyInfo.cs
  TreeCampaign.Api.GlobalUsings.g.cs
@@ -143,13 +144,13 @@ Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
 
 [metadataReferences]
 ../
- Common.Domain/obj/Debug/net10.0/ref/Common.Domain.dll
- Common.Infrastructure/obj/Debug/net10.0/ref/Common.Infrastructure.dll
- TreeCampaign.Application/obj/Debug/net10.0/ref/TreeCampaign.Application.dll
- TreeCampaign.Domain/obj/Debug/net10.0/ref/TreeCampaign.Domain.dll
- TreeCampaign.Infrastructure/obj/Debug/net10.0/ref/TreeCampaign.Infrastructure.dll
- TreeTerritory.Domain/obj/Debug/net10.0/ref/TreeTerritory.Domain.dll
- TreeTerritory.Infrastructure/obj/Debug/net10.0/ref/TreeTerritory.Infrastructure.dll
+ Common.Domain/obj/Release/net10.0/ref/Common.Domain.dll
+ Common.Infrastructure/obj/Release/net10.0/ref/Common.Infrastructure.dll
+ TreeCampaign.Application/obj/Release/net10.0/ref/TreeCampaign.Application.dll
+ TreeCampaign.Domain/obj/Release/net10.0/ref/TreeCampaign.Domain.dll
+ TreeCampaign.Infrastructure/obj/Release/net10.0/ref/TreeCampaign.Infrastructure.dll
+ TreeTerritory.Domain/obj/Release/net10.0/ref/TreeTerritory.Domain.dll
+ TreeTerritory.Infrastructure/obj/Release/net10.0/ref/TreeTerritory.Infrastructure.dll
 <NUGET>/
  azure.core/1.50.0/lib/net8.0/Azure.Core.dll
  azure.identity/1.17.1/lib/net8.0/Azure.Identity.dll
@@ -199,7 +200,7 @@ Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
 Microsoft.NET.Sdk/analyzers
 
 [analyzerConfigFiles]
-obj/Debug/net10.0/TreeCampaign.Api.GeneratedMSBuildEditorConfig.editorconfig
+obj/Release/net10.0/TreeCampaign.Api.GeneratedMSBuildEditorConfig.editorconfig
 
 [projectReferences]
 ../
