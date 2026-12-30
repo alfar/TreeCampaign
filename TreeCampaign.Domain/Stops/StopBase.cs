@@ -23,6 +23,7 @@ public abstract class StopBase : IHasDomainEvents
     public required CampaignId CampaignId { get; init; }
     public required Address Address { get; init; }
     public required TreeCount Amount { get; init; }
+    public required StopKind Kind { get; init; }
 
     protected StopBase() { }
 }

@@ -27,6 +27,7 @@ public class CollectedStop : ReopenableStop
             CampaignId = assignedStop.CampaignId,
             Address = assignedStop.Address,
             Amount = assignedStop.Amount,
+            Kind = assignedStop.Kind,
             CollectedByTeamId = assignedStop.AssignedTeamId,
         };
         result.Raise(new StopCollected(result.Id, result.CampaignId));

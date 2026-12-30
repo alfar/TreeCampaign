@@ -41,6 +41,7 @@ function stop(overrides: Partial<Stop>): Stop {
       streetSectionId: "33333333-3333-3333-3333-333333333333",
     },
     amount: 40,
+    kind: "Tree",
     stopType: "Assigned",
     assignedTeamId: teamId,
     ...overrides,

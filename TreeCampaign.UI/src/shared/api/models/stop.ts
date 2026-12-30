@@ -22,10 +22,13 @@ export const stopTypeLabels: Record<StopType, string> = {
     Abandoned: "Opgivet",
 };
 
+export type StopKind = "Tree" | "Banner";
+
 export interface Stop {
     id: string;
     address: Address;
     amount: number;
+    kind: StopKind;
     stopType: string;
     assignedTeamId?: string;
 }

@@ -35,6 +35,7 @@ public class UnresolvedStop : ReopenableStop
             CampaignId = assignedStop.CampaignId,
             Address = assignedStop.Address,
             Amount = assignedStop.Amount,
+            Kind = assignedStop.Kind,
             UnresolvedReason = reason,
             UnresolvedByTeamId = assignedStop.AssignedTeamId,
         };

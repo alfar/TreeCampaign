@@ -76,6 +76,8 @@ Migrations/
  20260914144328_AddTeamExtraTrees.Designer.cs
  20261107220116_AddCampaignDetails.cs
  20261107220116_AddCampaignDetails.Designer.cs
+ 20261229212153_AddStopKind.cs
+ 20261229212153_AddStopKind.Designer.cs
  TreeCampaignContextModelSnapshot.cs
 obj/Release/net10.0/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs

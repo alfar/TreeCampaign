@@ -50,6 +50,7 @@ const stops: Stop[] = [
       longitude: 12.5683,
     },
     amount: 2,
+    kind: "Tree",
     stopType: "Assigned",
     assignedTeamId: teams[0].id,
   },

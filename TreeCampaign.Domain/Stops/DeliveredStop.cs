@@ -16,6 +16,7 @@ public class DeliveredStop : StopBase
             CampaignId = collectedStop.CampaignId,
             Address = collectedStop.Address,
             Amount = collectedStop.Amount,
+            Kind = collectedStop.Kind,
             DeliveredByTeamId = collectedStop.CollectedByTeamId,
         };
         result.Raise(new Events.StopDelivered(result.Id, result.CampaignId));

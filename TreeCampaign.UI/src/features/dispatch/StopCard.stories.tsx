@@ -22,6 +22,7 @@ export const Empty: Story = {
             id: "00000000-0000-0000-0000-000000000001",
             address: { streetSectionId: "00000000-0000-0000-0000-000000000002", displayName: "Vesterbakken 28", latitude: 55.6761, longitude: 12.5683 },
             amount: 0,
+            kind: "Tree",
             stopType: "Unassigned",
             assignedTeamId: undefined
         },
@@ -40,10 +41,30 @@ export const Assigned: Story = {
             id: "00000000-0000-0000-0000-000000000001",
             address: { streetSectionId: "00000000-0000-0000-0000-000000000002", displayName: "Vesterbakken 28", latitude: 55.6761, longitude: 12.5683 },
             amount: 0,
+            kind: "Tree",
             stopType: "Assigned",
             assignedTeamId: "00000000-0000-0000-0000-000000000003"
         },
         teamName: "Test team",
+        assignMode: false,
+        selected: false,
+        onToggleSelect: undefined,
+        onUpdateStop: undefined
+    }
+};
+
+export const Banner: Story = {
+    args: {
+        campaignId: "00000000-0000-0000-0000-000000000000",
+        stop: {
+            id: "00000000-0000-0000-0000-000000000004",
+            address: { streetSectionId: "00000000-0000-0000-0000-000000000002", displayName: "Vesterbakken 30", latitude: 55.6761, longitude: 12.5683 },
+            amount: 1,
+            kind: "Banner",
+            stopType: "Unassigned",
+            assignedTeamId: undefined
+        },
+        teamName: undefined,
         assignMode: false,
         selected: false,
         onToggleSelect: undefined,

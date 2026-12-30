@@ -100,6 +100,7 @@ Stops/
  DeliveredStop.cs
  ReopenableStop.cs
  StopBase.cs
+ StopKind.cs
  StopOrdering.cs
  UnassignedStop.cs
  UnresolvedStop.cs

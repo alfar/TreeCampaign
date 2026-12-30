@@ -20,6 +20,7 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
         public required Address Address { get; init; }
         public required TreeCount Amount { get; init; }
         public required string StopType { get; init; }
+        public required StopKind Kind { get; init; }
         public TeamId? AssignedTeamId { get; init; }
         public ReasonText? UnresolvedReason { get; init; }
 
@@ -29,6 +30,7 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
                 Id = stop.Id,
                 Address = stop.Address,
                 Amount = stop.Amount,
+                Kind = stop.Kind,
                 StopType = IStopQueries.State.Unassigned.ToString(),
             };
 
@@ -38,6 +40,7 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
                 Id = stop.Id,
                 Address = stop.Address,
                 Amount = stop.Amount,
+                Kind = stop.Kind,
                 StopType = IStopQueries.State.Assigned.ToString(),
                 AssignedTeamId = stop.AssignedTeamId,
             };
@@ -48,6 +51,7 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
                 Id = stop.Id,
                 Address = stop.Address,
                 Amount = stop.Amount,
+                Kind = stop.Kind,
                 StopType = IStopQueries.State.Collected.ToString(),
             };
 
@@ -57,6 +61,7 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
                 Id = stop.Id,
                 Address = stop.Address,
                 Amount = stop.Amount,
+                Kind = stop.Kind,
                 StopType = IStopQueries.State.Delivered.ToString(),
                 AssignedTeamId = stop.DeliveredByTeamId,
             };
@@ -67,6 +72,7 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
                 Id = stop.Id,
                 Address = stop.Address,
                 Amount = stop.Amount,
+                Kind = stop.Kind,
                 StopType = IStopQueries.State.Abandoned.ToString(),
             };
 
@@ -76,6 +82,7 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
                 Id = stop.Id,
                 Address = stop.Address,
                 Amount = stop.Amount,
+                Kind = stop.Kind,
                 StopType = IStopQueries.State.Unresolved.ToString(),
                 AssignedTeamId = stop.UnresolvedByTeamId,
                 UnresolvedReason = stop.UnresolvedReason,
@@ -170,6 +177,7 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
             .Property(s => s.Amount)
             .HasConversion(new TreeCountValueConverter());
         modelBuilder.Entity<StopProjection>().Property(s => s.StopType);
+        modelBuilder.Entity<StopProjection>().Property(s => s.Kind).HasConversion<string>();
         modelBuilder
             .Entity<StopProjection>()
             .Property(s => s.AssignedTeamId)

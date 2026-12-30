@@ -74,6 +74,7 @@ internal static class StopConfiguration
 
         builder.Property(s => s.CampaignId).HasConversion(new CampaignIdValueConverter());
         builder.Property(s => s.Amount).HasConversion(new TreeCountValueConverter());
+        builder.Property(s => s.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(StopKind.Tree);
 
         builder
             .HasDiscriminator<string>("StopType")

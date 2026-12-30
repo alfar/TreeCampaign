@@ -9,7 +9,7 @@ public interface IStopQueries
     Task<IReadOnlyCollection<ProjectionContext.StopProjection>> GetStopsAsync(
         CampaignId campaignId
     );
-    /// <summary>Total tree count per stop type (see <see cref="State"/>) for the campaign.</summary>
+    /// <summary>Total tree count per stop type (see <see cref="State"/>) for the campaign. Banner stops are excluded.</summary>
     Task<IReadOnlyDictionary<string, int>> GetTreeCountsByStopTypeAsync(
         CampaignId campaignId,
         CancellationToken cancellationToken

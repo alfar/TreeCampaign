@@ -34,6 +34,7 @@ public class AssignedStop : StopBase
             CampaignId = unassignedStop.CampaignId,
             Address = unassignedStop.Address,
             Amount = unassignedStop.Amount,
+            Kind = unassignedStop.Kind,
             AssignedTeamId = teamId,
         };
 
@@ -50,6 +51,7 @@ public class AssignedStop : StopBase
             CampaignId = collectedStop.CampaignId,
             Address = collectedStop.Address,
             Amount = collectedStop.Amount,
+            Kind = collectedStop.Kind,
             AssignedTeamId = collectedStop.CollectedByTeamId,
         };
 
@@ -66,6 +68,7 @@ public class AssignedStop : StopBase
             CampaignId = unresolvedStop.CampaignId,
             Address = unresolvedStop.Address,
             Amount = unresolvedStop.Amount,
+            Kind = unresolvedStop.Kind,
             AssignedTeamId = teamId,
         };
 
@@ -82,6 +85,7 @@ public class AssignedStop : StopBase
             CampaignId = unresolvedStop.CampaignId,
             Address = unresolvedStop.Address,
             Amount = unresolvedStop.Amount,
+            Kind = unresolvedStop.Kind,
             AssignedTeamId = unresolvedStop.UnresolvedByTeamId,
         };
 

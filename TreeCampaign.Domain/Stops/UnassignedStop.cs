@@ -7,7 +7,14 @@ namespace TreeCampaign.Domain.Stops;
 
 public class UnassignedStop : StopBase
 {
-    public static UnassignedStop Create(CampaignId campaignId, Address address, TreeCount amount)
+    public static UnassignedStop Create(CampaignId campaignId, Address address, TreeCount amount) =>
+        Create(campaignId, address, amount, StopKind.Tree);
+
+    /// <summary>A banner takes up the trailer space of one tree but is not counted as a tree.</summary>
+    public static UnassignedStop CreateBanner(CampaignId campaignId, Address address) =>
+        Create(campaignId, address, TreeCount.From(1), StopKind.Banner);
+
+    private static UnassignedStop Create(CampaignId campaignId, Address address, TreeCount amount, StopKind kind)
     {
         var result = new UnassignedStop
         {
@@ -15,9 +22,10 @@ public class UnassignedStop : StopBase
             CampaignId = campaignId,
             Address = address,
             Amount = amount,
+            Kind = kind,
         };
 
-        result.Raise(new StopCreated(result.Id, address, amount, campaignId));
+        result.Raise(new StopCreated(result.Id, address, amount, campaignId, kind));
 
         return result;
     }
@@ -37,6 +45,7 @@ public class UnassignedStop : StopBase
             CampaignId = assignedStop.CampaignId,
             Address = assignedStop.Address,
             Amount = assignedStop.Amount,
+            Kind = assignedStop.Kind,
         };
 
         result.Raise(new StopUnassigned(result.Id, result.CampaignId));
@@ -52,6 +61,7 @@ public class UnassignedStop : StopBase
             CampaignId = reopenableStop.CampaignId,
             Address = reopenableStop.Address,
             Amount = reopenableStop.Amount,
+            Kind = reopenableStop.Kind,
         };
 
         result.Raise(new StopReopened(result.Id, result.CampaignId));

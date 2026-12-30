@@ -2,6 +2,7 @@ import { useOutletContext } from "react-router-dom";
 import { useState } from "react";
 import { PickupForm } from "./PickupForm";
 import { StopActionButtons } from "./StopActionButtons";
+import { BannerBadge } from "../../shared/components/BannerBadge";
 import Button from "../../components/Button";
 import { TeamActionDrawer } from "./TeamActionDrawer";
 import type { TeamScreenContext } from "./TeamScreen";
@@ -52,7 +53,10 @@ export default function TeamStopsTab() {
               <h2 className="text-lg font-semibold">
                 {stop.address.displayName}
               </h2>
-              <p>{stop.amount}</p>
+              <div className="flex items-center gap-2">
+                <p>{stop.amount}</p>
+                <BannerBadge stop={stop} />
+              </div>
               {activeStop === stop.id && (
                 <StopActionButtons stop={stop} queueAction={queueAction} />
               )}
@@ -73,7 +77,10 @@ export default function TeamStopsTab() {
               <h2 className="text-lg font-semibold">
                 {stop.address.displayName}
               </h2>
-              <p>{stop.amount}</p>
+              <div className="flex items-center gap-2">
+                <p>{stop.amount}</p>
+                <BannerBadge stop={stop} />
+              </div>
               {activeStop === stop.id && (
                 <StopActionButtons stop={stop} queueAction={queueAction} />
               )}

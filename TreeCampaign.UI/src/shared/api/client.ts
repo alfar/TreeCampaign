@@ -4,7 +4,7 @@ import type { Order } from "./models/order";
 import type { PaymentImportSummary } from "./models/paymentImport";
 import type { StreetSectionImportSummary } from "./models/streetSectionImport";
 import type { Street } from "./models/street";
-import type { Stop } from "./models/stop";
+import type { Stop, StopKind } from "./models/stop";
 import type { Team, TeamKind, TrailerSize } from "./models/team";
 import type { Territory } from "./models/territory";
 import type { CurrentUser, User } from "./models/user";
@@ -630,4 +630,18 @@ export interface TerritorySummary {
 // Unauthenticated: used by the team detail route, which scouts in the field can open without logging in.
 export async function getTerritorySummary(territoryId: string): Promise<TerritorySummary> {
   return fetchJson(`/api/territories/${territoryId}/summary`);
+}
+
+export async function createStop(
+  campaignId: string,
+  streetId: string,
+  houseNumber: string,
+  kind: StopKind,
+  amount: number,
+): Promise<Stop> {
+  return fetchJson<Stop>(`/api/${campaignId}/stops`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ streetId, houseNumber, kind, amount }),
+  });
 }

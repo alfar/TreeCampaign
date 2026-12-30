@@ -116,6 +116,7 @@ const stops: Stop[] = neighborhoods.flatMap((nb, n) =>
           longitude: 10.2,
         },
         amount: (i % 3) + 1,
+        kind: "Tree",
         stopType,
         assignedTeamId: assigned ? teams[(n + i) % 3].id : undefined,
       };

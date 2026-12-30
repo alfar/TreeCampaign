@@ -1,19 +1,20 @@
 using Common.Infrastructure.Auth;
 using TreeCampaign.Api.Helpers;
+using TreeCampaign.Application;
 using TreeCampaign.Domain.Campaigns.ValueObjects;
 using TreeCampaign.Domain.Stops;
-using TreeCampaign.Domain.Stops.ValueObjects;
-using TreeCampaign.Infrastructure;
+using TreeCampaign.Infrastructure.Queries;
 
 namespace TreeCampaign.Api.Stops;
 
 public class CreateStopEndpoint
 {
-    public record CreateStopCommand(Address Address, TreeCount Amount);
+    /// <param name="Amount">Number of trees. Ignored for banners (always takes up the space of one tree).</param>
+    public record CreateStopCommand(Guid StreetId, string HouseNumber, StopKind Kind, int Amount);
 
     public static async Task<IResult> Handle(
         ICampaignQueries campaignQueries,
-        ITreeCampaignUnitOfWork unitOfWork,
+        ManualStopService manualStopService,
         ICurrentUserAccessor currentUser,
         CampaignId campaignId,
         CreateStopCommand command,
@@ -25,11 +26,17 @@ public class CreateStopEndpoint
             return TypedResults.NotFound();
         }
 
-        var stop = UnassignedStop.Create(campaignId, command.Address, command.Amount);
+        if (command.Kind == StopKind.Tree && command.Amount < 1)
+        {
+            return TypedResults.BadRequest("A tree stop must contain at least one tree.");
+        }
 
-        unitOfWork.GetRepository<UnassignedStop, StopId>().Add(stop);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var stop = await manualStopService.CreateStopAsync(
+            campaignId, command.StreetId, command.HouseNumber, command.Kind, command.Amount, cancellationToken);
 
-        return TypedResults.Ok(ProjectionContext.StopProjection.From(stop));
+        if (stop is null)
+            return TypedResults.BadRequest("Address could not be validated in the current territory.");
+
+        return TypedResults.Ok(stop);
     }
 }

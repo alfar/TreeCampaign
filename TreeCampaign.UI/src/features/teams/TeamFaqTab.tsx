@@ -3,7 +3,7 @@ import ProgressPie from "../../components/ProgressPie";
 import { apiUrl } from "../../shared/api/client";
 import type { TeamScreenContext } from "./TeamScreen";
 
-const MOBILEPAY_URL = "https://qr.mobilepay.dk/vp/OJbdGYMcM";
+const MOBILEPAY_URL = "https://qr.mobilepay.dk/box/e4066a6e-50ef-4390-b4d3-d7306ca0854a/pay-in";
 const DEFAULT_PRICE_PER_TREE = 40;
 
 export default function TeamFaqTab() {
@@ -14,22 +14,47 @@ export default function TeamFaqTab() {
     {
       question: "Hvordan får jeg hjælp med appen eller min rute?",
       answer:
-        <>Ring til dispatch på <a href="tel:+4553674848" className="text-blue-500 font-bold text-lg">53 67 48 48</a></>,
-    },
-    {
-      question: "Hvad gør jeg, hvis jeg modtager kontanter?",
-      answer:
-        "Tæl pengene op, overfør det samlede beløb via MobilePay (brug QR-koden her på siden), og tag kontanterne med hjem.",
-    },
-    {
-      question: "Hvordan kan en kunde betale på dagen?",
-      answer:
-        "Tag imod kontanter eller lad dem betale direkte via MobilePay (brug QR-koden her på siden).",
+        <>Ring til Arne på <a href="tel:+4553674848" className="text-blue-500 font-bold text-lg">53 67 48 48</a> eller Lasse på <a href="tel:+4522287977" className="text-blue-500 font-bold text-lg">22 28 79 77</a></>,
     },
     {
       question: "Hvad koster det at få hentet et træ?",
       answer: `Prisen er ${pricePerTree} kr per træ.`,
     },    
+    {
+      question: "Er der fælles afslutning?",
+      answer: "Ja, der er fælles afslutning kl. 16:00."
+    },
+    {
+      question: "Der ligger et juletræ mellem to husnumre på den vej vi samler ind på. Skal vi tage det med?",
+      answer: <>Ja tak, men send gerne en SMS til Lasse på <a href="tel:+4522287977" className="text-blue-500 font-bold text-lg">22 28 79 77</a> med adresse, husnummer og indsamling hold nummer/navn.</>
+    },
+    {
+      question: "Hvad er et Usynligt Juletræ?",
+      answer: 
+        `Nogle borgere har ikke et juletræ, men vil gerne støtte spejderne. De yngre spejdere mimer gerne at vi henter et stort usynligt juletræ, og modtager stadig gerne ${pricePerTree} kr.`
+    },
+    {
+      question: "Må jeg samle ind på den vej jeg bor på, hvis dette ikke er i vores eller andre spejder indsamling område, hvordan skal de betale for dem?",
+      answer: "Ja det må du gerne, det indsamlede beløb overføres på MobilePay til 8548CB (brug QR-koden her på siden)"
+    },
+    {
+      question: "Hvordan kan en kunde betale på dagen?",
+      answer:
+        "Tag imod kontanter eller lad dem betale direkte via MobilePay til 8548CB (brug QR-koden her på siden).",
+    },
+    {
+      question: "Hvad gør jeg, hvis jeg modtager kontanter?",
+      answer:
+        "Tæl pengene op, overfør det samlede beløb via MobilePay til 8548CB (brug QR-koden her på siden), og tag kontanterne med hjem.",
+    },
+    {
+      question: "Kan jeg få rettet noget på ruten til næste år?",
+      answer: <>Ja, vi vil gerne vide det, hvis en vej er for lille til din trailer, hvis det var smartere at tage vejen i modsat retning, eller du har andet input til ruteplanlægningen. Udfyld formularen <a href="https://forms.gle/TDnd5jqT6Z2PiKncA" className="text-blue-500 font-bold text-lg">her</a>.</>,
+    },
+    {
+      question: "Hvordan kan jeg komme med feedback til juletræsindsamlingen?",
+      answer: <>Vi vil gerne høre din feedback, både ris og ros. Udfyld formularen <a href="https://forms.gle/9dvt5WjyS8u6B8p97" className="text-blue-500 font-bold text-lg">her</a>.</>,
+    }
   ];
 
   const progressParts = progress && [
@@ -47,7 +72,7 @@ export default function TeamFaqTab() {
         <div className="flex flex-col items-center gap-2">
           <a href={MOBILEPAY_URL} target="_blank" rel="noopener noreferrer">
             <img
-              src={apiUrl("/mobilepay.png")}
+              src={apiUrl("/mobilepay_day.png")}
               alt="MobilePay QR-kode"
               className="h-48 w-48 max-w-full"
             />

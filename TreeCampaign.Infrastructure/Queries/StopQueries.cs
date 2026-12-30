@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TreeCampaign.Domain.Campaigns.ValueObjects;
+using TreeCampaign.Domain.Stops;
 using TreeCampaign.Domain.Teams.ValueObjects;
 
 namespace TreeCampaign.Infrastructure.Queries;
@@ -27,7 +28,9 @@ public class StopQueries(ProjectionContext context) : IStopQueries
     {
         // Sum in memory: Amount is a value-converted TreeCount, which EF can't aggregate server-side.
         var rows = await context
-            .Stops.Where(s => EF.Property<CampaignId>(s, "CampaignId") == campaignId)
+            .Stops.Where(s =>
+                EF.Property<CampaignId>(s, "CampaignId") == campaignId && s.Kind == StopKind.Tree
+            )
             .Select(s => new { s.StopType, s.Amount })
             .ToListAsync(cancellationToken);
 

@@ -68,6 +68,12 @@ export default function NavigationPage({ children }: PropsWithChildren) {
                 </Link>
                 <Link
                   className="text-white hover:text-blue-200 hover:bg-blue-700 whitespace-nowrap py-3 px-2 rounded"
+                  to={`/campaigns/${campaignId}/stops/new`}
+                >
+                  Opret stop
+                </Link>
+                <Link
+                  className="text-white hover:text-blue-200 hover:bg-blue-700 whitespace-nowrap py-3 px-2 rounded"
                   to={`/campaigns/${campaignId}/overview-map`}
                 >
                   Kort

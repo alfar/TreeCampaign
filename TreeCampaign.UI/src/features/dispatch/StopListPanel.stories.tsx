@@ -49,6 +49,7 @@ const stops: Stop[] = [
       longitude: 12.5683,
     },
     amount: 2,
+    kind: "Tree",
     stopType: "Unassigned",
     assignedTeamId: undefined,
   },
@@ -61,6 +62,7 @@ const stops: Stop[] = [
       longitude: 12.5683,
     },
     amount: 1,
+    kind: "Tree",
     stopType: "Assigned",
     assignedTeamId: "00000000-0000-0000-0000-000000000040",
   },
@@ -75,6 +77,7 @@ const ungroupedStop: Stop = {
     longitude: 12.5683,
   },
   amount: 1,
+  kind: "Tree",
   stopType: "Unresolved",
   assignedTeamId: undefined,
 };

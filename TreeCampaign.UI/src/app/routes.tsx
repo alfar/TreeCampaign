@@ -8,6 +8,7 @@ import DispatchScreen from "../features/dispatch/DispatchScreen";
 import OverviewMapScreen from "../features/overview-map/OverviewMapScreen";
 import CampaignListScreen from "../features/campaigns/CampaignListScreen";
 import IntakeScreen from "../features/intake/IntakeScreen";
+import CreateStopScreen from "../features/stops/CreateStopScreen";
 import TerritoriesScreen from "../features/territories/TerritoriesScreen";
 import TerritoryScreen from "../features/territories/TerritoryScreen";
 import UserManagementScreen from "../features/users/UserManagementScreen";
@@ -50,6 +51,10 @@ export const router = createBrowserRouter([
       {
         path: "/campaigns/:campaignId/dispatch",
         element: <DispatchScreen />
+      },
+      {
+        path: "/campaigns/:campaignId/stops/new",
+        element: <CreateStopScreen />
       },
       {
         path: "/campaigns/:campaignId/overview-map",

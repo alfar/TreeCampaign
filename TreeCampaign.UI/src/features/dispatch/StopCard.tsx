@@ -1,6 +1,7 @@
 import Button from "../../components/Button";
 import { abandonStop, reopenStop, unassignStop } from "../../shared/api/client";
 import type { Stop } from "../../shared/api/models/stop";
+import { BannerBadge } from "../../shared/components/BannerBadge";
 import {
   CheckIcon,
   ExclamationTriangleIcon,
@@ -109,6 +110,11 @@ export default function StopCard({
           <h2 className="text-sm">{stop.address.displayName}</h2>
           <div className="text-sm">{stop.amount}</div>
         </div>
+        {stop.kind === "Banner" && (
+          <div className="mt-1">
+            <BannerBadge stop={stop} />
+          </div>
+        )}
         {teamName && (
           <div className="text-xs text-gray-500">{teamName}</div>
         )}

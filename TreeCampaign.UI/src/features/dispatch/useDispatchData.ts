@@ -105,6 +105,7 @@ export function useDispatchData(campaignId: string) {
               id: data.id as string,
               address: data.address as Stop["address"],
               amount: data.amount as number,
+              kind: (data.kind as Stop["kind"] | undefined) ?? "Tree",
               stopType: "Unassigned",
               assignedTeamId: undefined,
             },
