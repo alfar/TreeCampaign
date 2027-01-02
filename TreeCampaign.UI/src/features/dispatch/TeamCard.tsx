@@ -16,6 +16,8 @@ import {
   PauseIcon,
   PlayIcon,
   ArrowUturnLeftIcon,
+  ChevronDoubleRightIcon,
+  ChevronRightIcon,
 } from "@heroicons/react/24/outline";
 import {
   clearTrailerFull,
@@ -50,6 +52,7 @@ export default function TeamCard({
 }: TeamCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [confirmingRelease, setConfirmingRelease] = useState(false);
+  const [confirmingOverride, setConfirmingOverride] = useState(false);
   const counts = stops.reduce(
     (acc, stop) => {
       acc.total += stop.amount;
@@ -76,7 +79,8 @@ export default function TeamCard({
     team.kind === "Trailer" && team.trailerSize
       ? trailerCapacity[team.trailerSize]
       : null;
-  const estimatedLoad = counts.assigned + counts.collected + team.currentExtraTrees;
+  const estimatedLoad =
+    counts.assigned + counts.collected + team.currentExtraTrees;
   const remainingRoom =
     estimatedCapacity !== null ? estimatedCapacity - estimatedLoad : null;
   const isNearOrOverCapacity = remainingRoom !== null && remainingRoom <= 0;
@@ -128,8 +132,7 @@ export default function TeamCard({
   const releaseRemainingStops = () => {
     setConfirmingRelease(false);
     remainingStops.forEach((stop) => {
-      const release =
-        stop.stopType === "Assigned" ? unassignStop : reopenStop;
+      const release = stop.stopType === "Assigned" ? unassignStop : reopenStop;
       release(campaignId, stop.id).then((updated) => onUpdateStop?.(updated));
     });
   };
@@ -141,20 +144,30 @@ export default function TeamCard({
     );
   };
 
+  const handleAssign = () => {
+    if (blocked) {
+      setConfirmingOverride(true);
+    } else {
+      onClick(team);
+    }
+  };
+
+  const confirmOverride = () => {
+    setConfirmingOverride(false);
+    onClick(team);
+  };
+
   return (
     <div
       className={
-        assignMode && blocked
-          ? "p-4 border border-gray-200 rounded-sm opacity-40 cursor-not-allowed"
-          : assignMode
-            ? "p-4 border border-amber-400 rounded-sm cursor-pointer"
-            : team.kind === "Trailer" && team.isTrailerFull
-              ? "p-4 border border-amber-400 bg-amber-50 rounded-sm"
-              : team.status !== "Active"
-                ? "p-4 border border-gray-200 rounded-sm opacity-60"
-                : "p-4 border border-gray-200 rounded-sm"
+        assignMode
+          ? "border border-gray-200 rounded-sm"
+          : team.kind === "Trailer" && team.isTrailerFull
+            ? "border border-amber-400 bg-amber-50 rounded-sm"
+            : team.status !== "Active"
+              ? "border border-gray-200 rounded-sm opacity-60"
+              : "border border-gray-200 rounded-sm"
       }
-      onClick={() => !blocked && onClick(team)}
     >
       {/* The dialog is portalled, but React events still bubble to the card. */}
       <div onClick={(e) => e.stopPropagation()}>
@@ -167,115 +180,145 @@ export default function TeamCard({
           onCancel={() => setConfirmingRelease(false)}
           onConfirm={releaseRemainingStops}
         />
+        <ConfirmDialog
+          open={confirmingOverride}
+          title="Trailer er for stor"
+          message={`${team.name} har en større trailer, end mindst ét af de valgte stop tillader. Tildel alligevel?`}
+          confirmLabel="Tildel alligevel"
+          confirmClassName="bg-orange-500 hover:bg-orange-600"
+          onCancel={() => setConfirmingOverride(false)}
+          onConfirm={confirmOverride}
+        />
       </div>
-      <h2 className="text-lg font-semibold flex justify-between gap-2 flex-wrap">
-        <span className="flex items-center gap-2">
-          <TeamKindIcon className="w-5 h-5 text-gray-500 shrink-0" />
-          {team.name}
-          {team.kind === "Trailer" && team.trailerSize && (
-            <span className="text-xs font-normal text-gray-500">
-              {trailerSizeLabels[team.trailerSize]}
-            </span>
-          )}
-          {remainingRoom !== null && !team.isTrailerFull && (
-            <span
-              className={
-                isNearOrOverCapacity
-                  ? "text-xs font-normal text-amber-700"
-                  : "text-xs font-normal text-gray-500"
-              }
-            >
-              {isNearOrOverCapacity
-                ? `Fuld (est. ${estimatedLoad}/${estimatedCapacity})`
-                : `Plads til ~${remainingRoom} flere træer`}
-            </span>
-          )}
-          {statusBadge}
-          {assignMode && blocked && (
-            <span className="text-xs bg-red-100 text-red-800 px-2 py-0.5 rounded-full">
-              Trailer for stor
-            </span>
-          )}
-        </span>
-        <span className="flex items-center gap-2">
-          {remainingStops.length > 0 && (
-            <Button
-              variant="secondary"
-              title="Frigiv resterende stop"
-              onClick={(e) => {
-                e.stopPropagation();
-                setConfirmingRelease(true);
-              }}
-            >
-              <ArrowUturnLeftIcon className="w-5 h-5" />
-              Frigiv rest
-            </Button>
-          )}
-          {team.kind === "Trailer" && team.isTrailerFull && (
-            <Button
-              variant="secondary"
-              className="bg-amber-100 text-amber-800 border-amber-400 hover:bg-amber-200"
-              onClick={handleClearTrailerFull}
-            >
-              Nulstil trailer fuld
-            </Button>
-          )}
-          {team.status === "Active" ? (
-            <Button variant="secondary" onClick={handleBreak}>
-              <PauseIcon className="w-5 h-5" />
-            </Button>
-          ) : (
-            <Button variant="secondary" onClick={handleResume}>
-              <PlayIcon className="w-5 h-5" />
-            </Button>
-          )}
+      <div className="flex items-stretch">
+        {assignMode && (
           <Button
-            variant="secondary"
-            onClick={(e) => {
-              e.stopPropagation();
-              window.open(
-                "/campaigns/" + campaignId + "/teams/" + team.id + "/info",
-                "_blank",
-              );
-            }}
+            variant={blocked ? "warning" : "success"}
+            className="w-14 shrink-0 text-base rounded-l-sm rounded-r-none"
+            title={
+              blocked
+                ? "Trailer for stor til de valgte stop - kræver bekræftelse"
+                : "Tildel valgte stop til holdet"
+            }
+            onClick={handleAssign}
           >
-            <QrCodeIcon className="w-5 h-5" />
+            {blocked ? <ChevronDoubleRightIcon /> : <ChevronRightIcon /> }
           </Button>
-        </span>
-      </h2>
-      <div className="mt-2 flex items-center gap-2 cursor-pointer">
-        <div className="flex-1">
-          <ProgressBar
-            parts={[
-              { title: "Opsamlet", amount: counts.collected, color: "#006600" },
-              { title: "Fejlet", amount: counts.unresolved, color: "#ff0000" },
-            ]}
-            total={counts.total - counts.delivered}
-            onClick={() => setExpanded(!expanded)}
-          />
-        </div>
-        {team.currentExtraTrees > 0 && (
-          <span className="text-sm font-semibold text-amber-700">
-            +{team.currentExtraTrees}
-          </span>
         )}
-      </div>
-      {expanded && (
-        <div
-          className="mt-2 flex flex-col gap-2"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {stops.map((stop) => (
-            <StopCard
-              key={stop.id}
-              campaignId={campaignId}
-              stop={stop}
-              assignMode={false}
-              onUpdateStop={onUpdateStop}
-            />
-          ))}
+        <div className="p-4 flex-1 min-w-0">
+          <h2 className="text-lg font-semibold flex justify-between gap-2 flex-wrap">
+            <span className="flex items-center gap-2">
+              <TeamKindIcon className="w-5 h-5 text-gray-500 shrink-0" />
+              {team.name}
+              {team.kind === "Trailer" && team.trailerSize && (
+                <span className="text-xs font-normal text-gray-500">
+                  {trailerSizeLabels[team.trailerSize]}
+                </span>
+              )}
+              {remainingRoom !== null && !team.isTrailerFull && (
+                <span
+                  className={
+                    isNearOrOverCapacity
+                      ? "text-xs font-normal text-amber-700"
+                      : "text-xs font-normal text-gray-500"
+                  }
+                >
+                  {isNearOrOverCapacity
+                    ? `Fuld (est. ${estimatedLoad}/${estimatedCapacity})`
+                    : `Plads til ~${remainingRoom} flere træer`}
+                </span>
+              )}
+              {statusBadge}
+            </span>
+            <span className="flex items-center gap-2">
+              {remainingStops.length > 0 && (
+                <Button
+                  variant="secondary"
+                  title="Frigiv resterende stop"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setConfirmingRelease(true);
+                  }}
+                >
+                  <ArrowUturnLeftIcon className="w-5 h-5" />
+                  Frigiv rest
+                </Button>
+              )}
+              {team.kind === "Trailer" && team.isTrailerFull && (
+                <Button
+                  variant="secondary"
+                  className="bg-amber-100 text-amber-800 border-amber-400 hover:bg-amber-200"
+                  onClick={handleClearTrailerFull}
+                >
+                  Nulstil trailer fuld
+                </Button>
+              )}
+              {team.status === "Active" ? (
+                <Button variant="secondary" onClick={handleBreak}>
+                  <PauseIcon className="w-5 h-5" />
+                </Button>
+              ) : (
+                <Button variant="secondary" onClick={handleResume}>
+                  <PlayIcon className="w-5 h-5" />
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open(
+                    "/campaigns/" + campaignId + "/teams/" + team.id + "/info",
+                    "_blank",
+                  );
+                }}
+              >
+                <QrCodeIcon className="w-5 h-5" />
+              </Button>
+            </span>
+          </h2>
+          <div className="mt-2 flex items-center gap-2 cursor-pointer">
+            <div className="flex-1">
+              <ProgressBar
+                parts={[
+                  {
+                    title: "Opsamlet",
+                    amount: counts.collected,
+                    color: "#006600",
+                  },
+                  {
+                    title: "Fejlet",
+                    amount: counts.unresolved,
+                    color: "#ff0000",
+                  },
+                ]}
+                total={counts.total - counts.delivered}
+                onClick={() => setExpanded(!expanded)}
+              />
+            </div>
+            {team.currentExtraTrees > 0 && (
+              <span className="text-sm font-semibold text-amber-700">
+                +{team.currentExtraTrees}
+              </span>
+            )}
+          </div>
+          {expanded && (
+            <div
+              className="mt-2 flex flex-col gap-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {stops.map((stop) => (
+                <StopCard
+                  key={stop.id}
+                  campaignId={campaignId}
+                  stop={stop}
+                  assignMode={false}
+                  onUpdateStop={onUpdateStop}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
