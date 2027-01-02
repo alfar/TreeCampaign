@@ -16,6 +16,10 @@ interface StopListPanelProps {
   setSelectedMaxTrailerSizes: (value: Set<TrailerSize>) => void;
   filter: string;
   setFilter: (value: string) => void;
+  applyFilters: boolean;
+  setApplyFilters: (value: boolean) => void;
+  /** Show each stop's state, used when results span all states. */
+  showStopState: boolean;
   sortedStops: Stop[];
   stopsByNeighborhood: {
     neighborhood: Neighborhood;
@@ -39,6 +43,9 @@ export default function StopListPanel({
   setSelectedMaxTrailerSizes,
   filter,
   setFilter,
+  applyFilters,
+  setApplyFilters,
+  showStopState,
   sortedStops,
   stopsByNeighborhood,
   ungroupedStops,
@@ -49,7 +56,8 @@ export default function StopListPanel({
   onSelectStops,
 }: StopListPanelProps) {
   return (
-    <div className="w-8/12 flex flex-col gap-2 border border-gray-300 rounded-lg p-4">
+    <div className="w-8/12 h-full overflow-y-auto border border-gray-300 rounded-lg">
+      <div className="flex flex-col gap-2 p-4">
       <div className="flex items-center align-center h-11">
         <h2 className="text-base">
           {filter.length > 0
@@ -69,6 +77,17 @@ export default function StopListPanel({
             onChange={(e) => setFilter(e.target.value)}
           />
         </div>
+        {filter.length > 0 && (
+          <label className="flex items-center gap-2 text-sm text-gray-600">
+            <input
+              type="checkbox"
+              className="h-5 w-5"
+              checked={applyFilters}
+              onChange={(e) => setApplyFilters(e.target.checked)}
+            />
+            Anvend filtre
+          </label>
+        )}
         <StopTypeFilter
           selectedStopTypes={selectedStopTypes}
           setSelectedStopTypes={setSelectedStopTypes}
@@ -84,6 +103,7 @@ export default function StopListPanel({
           name={neighborhood.name}
           stops={nStops}
           counts={counts}
+          showStopState={showStopState}
           getTeamName={getTeamName}
           campaignId={campaignId}
           selectedStopIds={selectedStopIds}
@@ -98,6 +118,7 @@ export default function StopListPanel({
           stop={stop}
           teamName={getTeamName(stop.assignedTeamId)}
           assignMode={true}
+          showState={showStopState}
           selected={selectedStopIds.has(stop.id)}
           onToggleSelect={toggleStop}
         />
@@ -107,8 +128,9 @@ export default function StopListPanel({
           Ingen stop
         </div>
       )}
+      </div>
       {selectedStopIds.size > 0 && (
-        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex items-center justify-between gap-4 rounded-t-2xl bg-white px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.2)]">
+        <div className="sticky bottom-0 z-10 mx-auto flex w-1/2 items-center justify-between gap-4 rounded-t-2xl bg-white px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.2)]">
           <span className="text-lg text-gray-800">
             <span className="font-bold">{selectedTreeCount}</span> træer valgt
             <span className="ml-2 text-sm text-gray-500">

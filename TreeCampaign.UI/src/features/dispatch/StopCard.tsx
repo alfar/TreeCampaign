@@ -15,10 +15,21 @@ interface StopCardProps {
   stop: Stop;
   teamName?: string;
   assignMode: boolean;
+  /** Show the stop's state as text, for lists that mix states. */
+  showState?: boolean;
   selected?: boolean;
   onToggleSelect?: (stopId: string) => any;
   onUpdateStop?: (stop: Stop) => any;
 }
+
+const stopStateLabels: Record<string, string> = {
+  Unassigned: "Ikke tildelt",
+  Assigned: "Tildelt",
+  Unresolved: "Fejlet",
+  Collected: "Opsamlet",
+  Delivered: "Afleveret",
+  Abandoned: "Opgivet",
+};
 
 export default function StopCard({
   campaignId,
@@ -26,6 +37,7 @@ export default function StopCard({
   teamName,
   selected,
   assignMode,
+  showState,
   onToggleSelect,
   onUpdateStop,
 }: StopCardProps) {
@@ -115,8 +127,12 @@ export default function StopCard({
             <BannerBadge stop={stop} />
           </div>
         )}
-        {teamName && (
-          <div className="text-xs text-gray-500">{teamName}</div>
+        {(showState || teamName) && (
+          <div className="text-xs text-gray-500">
+            {showState && (stopStateLabels[stop.stopType] ?? stop.stopType)}
+            {showState && teamName && " · "}
+            {teamName}
+          </div>
         )}
         <div>{getStopButtons(stop)}</div>
       </div>

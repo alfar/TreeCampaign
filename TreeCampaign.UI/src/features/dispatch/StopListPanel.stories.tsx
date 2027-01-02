@@ -11,6 +11,11 @@ const meta = {
   parameters: {
     layout: "fullscreen",
   },
+  args: {
+    applyFilters: true,
+    setApplyFilters: () => {},
+    showStopState: false,
+  },
 } satisfies Meta<typeof StopListPanel>;
 
 export default meta;
@@ -173,3 +178,13 @@ export const SelectionCount: Story = {
   },
 };
 
+
+export const SearchingAllStates: Story = {
+  args: {
+    ...WithStops.args,
+    selectedStopTypes: new Set(["Unassigned"]),
+    filter: "Vesterbakken",
+    applyFilters: false,
+    showStopState: true,
+  },
+};

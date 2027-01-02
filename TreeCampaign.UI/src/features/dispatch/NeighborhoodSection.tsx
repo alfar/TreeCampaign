@@ -14,6 +14,7 @@ interface NeighborhoodSectionProps {
   toggleStop: (stopId: string) => void;
   onSelectStops: (stopIds: string[]) => void;
   campaignId: string;
+  showStopState?: boolean;
 }
 
 /** 0 clears the selection. */
@@ -45,6 +46,7 @@ export default function NeighborhoodSection({
   toggleStop,
   onSelectStops,
   campaignId,
+  showStopState,
 }: NeighborhoodSectionProps) {
   const progressParts = [
             { title: "Opsamlet", amount: counts.collected, color: "#16a34a" },
@@ -97,6 +99,7 @@ export default function NeighborhoodSection({
             stop={stop}
             teamName={getTeamName(stop.assignedTeamId)}
             assignMode={true}
+            showState={showStopState}
             selected={selectedStopIds.has(stop.id)}
             onToggleSelect={toggleStop}
           />

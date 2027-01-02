@@ -49,6 +49,8 @@ interface UseDispatchDerivedStateArgs {
   selectedStopTypes: Set<StopType>;
   selectedMaxTrailerSizes: Set<TrailerSize>;
   filter: string;
+  /** When false and a search text is entered, type and trailer filters are ignored. */
+  applyFilters: boolean;
 }
 
 export function useDispatchDerivedState({
@@ -59,6 +61,7 @@ export function useDispatchDerivedState({
   selectedStopTypes,
   selectedMaxTrailerSizes,
   filter,
+  applyFilters,
 }: UseDispatchDerivedStateArgs) {
   const streetSections = neighborhoods.flatMap((n) => n.streetSections);
   const sectionById = new Map(streetSections.map((s) => [s.id, s]));
@@ -68,14 +71,19 @@ export function useDispatchDerivedState({
     return size === undefined || selectedMaxTrailerSizes.has(size);
   };
 
-  const matchesStopTypeAndSearch = (s: Stop) =>
-    selectedStopTypes.has(s.stopType as StopType) &&
+  const searchesAllStops = filter.length > 0 && !applyFilters;
+
+  const matchesSearch = (s: Stop) =>
     s.address.displayName
       .toLocaleLowerCase()
       .startsWith(filter.toLocaleLowerCase());
 
   const filteredStops = stops.filter(
-    (s) => matchesStopTypeAndSearch(s) && matchesMaxTrailerSize(s),
+    (s) =>
+      matchesSearch(s) &&
+      (searchesAllStops ||
+        (selectedStopTypes.has(s.stopType as StopType) &&
+          matchesMaxTrailerSize(s))),
   );
 
   const compareStops = (a: Stop, b: Stop) => {
@@ -159,6 +167,7 @@ export function useDispatchDerivedState({
 
   return {
     sortedStops,
+    searchesAllStops,
     allSortedStops,
     stopsByNeighborhood,
     ungroupedStops,

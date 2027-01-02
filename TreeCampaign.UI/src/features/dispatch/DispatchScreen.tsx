@@ -24,10 +24,20 @@ export default function DispatchScreen() {
   const [selectedMaxTrailerSizes, setSelectedMaxTrailerSizes] = useState<
     Set<TrailerSize>
   >(new Set(allMaxTrailerSizes));
-  const [filter, setFilter] = useState("");
+  const [filter, setFilterText] = useState("");
+  const [applyFilters, setApplyFilters] = useState(true);
+
+  // Searching by text should find a stop in any state, so the filters are
+  // switched off when a search starts and back on when it is cleared.
+  const setFilter = (value: string) => {
+    if (filter.length === 0 && value.length > 0) setApplyFilters(false);
+    if (value.length === 0) setApplyFilters(true);
+    setFilterText(value);
+  };
 
   const {
     sortedStops,
+    searchesAllStops,
     allSortedStops,
     stopsByNeighborhood,
     ungroupedStops,
@@ -42,6 +52,7 @@ export default function DispatchScreen() {
     selectedStopTypes,
     selectedMaxTrailerSizes,
     filter,
+    applyFilters,
   });
 
   const toggleStop = (stopId: string) => {
@@ -69,7 +80,7 @@ export default function DispatchScreen() {
     <NavigationPage>
       <div>
         <h1 className="text-xl font-bold">Dispatch</h1>
-        <div className="flex gap-4 mt-4 items-start">
+        <div className="flex gap-4 mt-4 h-[calc(100svh-6rem)]">
           <StopListPanel
             campaignId={campaignId}
             selectedStopTypes={selectedStopTypes}
@@ -78,6 +89,9 @@ export default function DispatchScreen() {
             setSelectedMaxTrailerSizes={setSelectedMaxTrailerSizes}
             filter={filter}
             setFilter={setFilter}
+            applyFilters={applyFilters}
+            setApplyFilters={setApplyFilters}
+            showStopState={searchesAllStops}
             sortedStops={sortedStops}
             stopsByNeighborhood={stopsByNeighborhood}
             ungroupedStops={ungroupedStops}
