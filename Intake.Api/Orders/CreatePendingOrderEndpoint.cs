@@ -28,10 +28,22 @@ internal class CreatePendingOrderEndpoint
 
     public static async Task<IResult> Handle(
         IIntakeUnitOfWork unitOfWork,
+        ICampaignIntakeStatusService intakeStatus,
         CampaignRef campaignId,
         CreatePendingOrderRequest request,
         CancellationToken cancellationToken)
     {
+        var isOpen = await intakeStatus.IsPublicIntakeOpenAsync(campaignId, cancellationToken);
+        if (isOpen is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (isOpen is false)
+        {
+            return Results.Conflict("Public intake is closed for this campaign.");
+        }
+
         if (!string.IsNullOrWhiteSpace(request.Email) && !request.EmailConsent)
         {
             return Results.BadRequest("Email requires consent.");

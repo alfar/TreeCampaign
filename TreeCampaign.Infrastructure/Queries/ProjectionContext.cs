@@ -99,6 +99,9 @@ public class ProjectionContext(DbContextOptions<ProjectionContext> options) : Db
         public MoneyAmount? PricePerTree { get; init; }
         public string? Title { get; init; }
         public DateTimeOffset? LastOrderDateTime { get; init; }
+
+        // Mirrors Campaign.IsIntakeOpenAt for the read side.
+        public bool IsIntakeOpenAt(DateTimeOffset now) => LastOrderDateTime is null || now <= LastOrderDateTime;
     }
 
     public class TeamProjection

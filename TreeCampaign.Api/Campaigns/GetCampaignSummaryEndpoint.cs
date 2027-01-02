@@ -5,11 +5,17 @@ namespace TreeCampaign.Api.Campaigns;
 
 internal class GetCampaignSummaryEndpoint
 {
-    internal record CampaignSummary(Guid Id, Guid? TerritoryId, decimal PricePerTree);
+    internal record CampaignSummary(
+        Guid Id,
+        Guid? TerritoryId,
+        decimal PricePerTree,
+        DateTimeOffset? LastOrderDateTime,
+        bool IsIntakeOpen);
 
     internal static async Task<IResult> Handle(
         Guid campaignId,
         ICampaignQueries campaignQueries,
+        TimeProvider timeProvider,
         CancellationToken cancellationToken
     )
     {
@@ -19,6 +25,8 @@ internal class GetCampaignSummaryEndpoint
             : Results.Ok(new CampaignSummary(
                 campaign.Id.Value,
                 campaign.TerritoryId?.Value,
-                (campaign.PricePerTree ?? Campaign.DefaultPricePerTree).Value));
+                (campaign.PricePerTree ?? Campaign.DefaultPricePerTree).Value,
+                campaign.LastOrderDateTime,
+                campaign.IsIntakeOpenAt(timeProvider.GetUtcNow())));
     }
 }

@@ -41,6 +41,20 @@ public class CampaignTests
     }
 
     [Theory]
+    [InlineData(null, 0, true)]   // no deadline: always open
+    [InlineData(60, 0, true)]     // before the deadline
+    [InlineData(60, 60, true)]    // exactly at the deadline
+    [InlineData(60, 61, false)]   // after the deadline
+    public void IsIntakeOpenAt_FollowsLastOrderDateTime(int? deadlineMinutes, int nowMinutes, bool expected)
+    {
+        var start = new DateTimeOffset(2027, 1, 5, 20, 0, 0, TimeSpan.Zero);
+        var campaign = CreateCampaign();
+        campaign.SetLastOrderDateTime(deadlineMinutes is null ? null : start.AddMinutes(deadlineMinutes.Value));
+
+        Assert.Equal(expected, campaign.IsIntakeOpenAt(start.AddMinutes(nowMinutes)));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]

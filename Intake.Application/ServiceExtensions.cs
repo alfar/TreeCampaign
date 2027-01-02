@@ -7,6 +7,7 @@ using Intake.Application.EventHandlers;
 using Intake.Application.Services;
 using Intake.Domain.Orders.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 namespace Intake.Application;
@@ -22,7 +23,9 @@ public static class ServiceExtensions
         services.AddHostedService<OrderValidationWorker>();
 
         services.AddScoped<IAddressValidationService, AddressValidationService>();
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ICampaignOwnershipService, CampaignOwnershipService>();
+        services.AddScoped<ICampaignIntakeStatusService, CampaignIntakeStatusService>();
         services.AddScoped<ISectionResolutionService, SectionResolutionService>();
         services.AddScoped<ICsvPaymentParser, CsvPaymentParser>();
         services.AddScoped<IPaymentImportService, PaymentImportService>();

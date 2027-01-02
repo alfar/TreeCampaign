@@ -32,10 +32,11 @@ function randomPaymentCode() {
  *  - house numbers 1–50 are valid; anything higher is "outside the area"
  *  - the order is created after a short delay and returns a payment code
  */
-function handlers(options: { territoryId?: string | null; failOrder?: boolean } = {}) {
+function handlers(options: { territoryId?: string | null; failOrder?: boolean; intakeClosed?: boolean } = {}) {
   const summary: CampaignSummary = {
     id: campaignId,
     territoryId: options.territoryId === undefined ? territoryId : options.territoryId,
+    isIntakeOpen: !options.intakeClosed,
   };
 
   return [
@@ -153,6 +154,16 @@ export const Step3Payment: Story = {
 /** Order creation fails, to see the error state. */
 export const OrderCreationFails: Story = {
   parameters: { msw: { handlers: handlers({ failOrder: true }) } },
+};
+
+/** The last-order deadline has passed: a friendly message replaces the form. */
+export const IntakeClosed: Story = {
+  parameters: { msw: { handlers: handlers({ intakeClosed: true }) } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText("Vi tager desværre ikke flere bestillinger");
+    await expect(canvas.queryByRole("button", { name: "Check adresse" })).toBeNull();
+  },
 };
 
 /** Campaign has no territory configured. */

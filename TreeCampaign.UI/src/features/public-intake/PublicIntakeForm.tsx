@@ -4,6 +4,7 @@ import {
   createPendingOrder,
   getCampaignSummary,
   getTerritoryStreets,
+  HttpError,
   resolveStreetSectionForAddress,
   type CampaignSummary,
   type PendingOrderResult,
@@ -46,7 +47,11 @@ interface Snapshot {
   orderResult: PendingOrderResult | null;
   paymentCode: string | null;
   submittedKey: string | null;
+  orderCreatedAt?: number | null;
 }
+
+// The "Afslut bestilling" button stays hidden this long after the order is created.
+const COMPLETE_BUTTON_DELAY_MS = 60_000;
 
 const storageKey = (campaignId: string) => `public-intake:${campaignId}`;
 
@@ -256,6 +261,7 @@ export default function PublicIntakeForm({
 
   const [treeCount, setTreeCount] = useState(restored?.treeCount ?? 1);
   const [pricePerTree, setPricePerTree] = useState(DEFAULT_PRICE_PER_TREE);
+  const [isIntakeOpen, setIsIntakeOpen] = useState(true);
   const [senderName, setSenderName] = useState(restored?.senderName ?? "");
   const [senderPhoneNumber, setSenderPhoneNumber] = useState(
     restored?.senderPhoneNumber ?? "",
@@ -275,6 +281,10 @@ export default function PublicIntakeForm({
   const [submittedKey, setSubmittedKey] = useState<string | null>(
     restored?.submittedKey ?? null,
   );
+  const [orderCreatedAt, setOrderCreatedAt] = useState<number | null>(
+    restored?.orderCreatedAt ?? null,
+  );
+  const [now, setNow] = useState(() => Date.now());
 
   const selectedStreet = useMemo(
     () =>
@@ -322,6 +332,7 @@ export default function PublicIntakeForm({
         orderResult,
         paymentCode,
         submittedKey,
+        orderCreatedAt,
       };
       sessionStorage.setItem(storageKey(campaignId), JSON.stringify(snapshot));
     } catch {
@@ -343,6 +354,7 @@ export default function PublicIntakeForm({
     orderResult,
     paymentCode,
     submittedKey,
+    orderCreatedAt,
   ]);
 
   useEffect(() => {
@@ -354,6 +366,7 @@ export default function PublicIntakeForm({
         if (cancelled) return;
         setTerritoryId(summary.territoryId ?? null);
         setPricePerTree(summary.pricePerTree ?? DEFAULT_PRICE_PER_TREE);
+        setIsIntakeOpen(summary.isIntakeOpen ?? true);
       } catch {
         if (!cancelled) {
           setValidationError("Kampagnen kunne ikke indlæses.");
@@ -422,7 +435,23 @@ export default function PublicIntakeForm({
     setOrderResult(null);
     setPaymentCode(null);
     setSubmittedKey(null);
+    setOrderCreatedAt(null);
   }, [addressKey, resolvedKey]);
+
+  const completeButtonVisible =
+    orderCreatedAt === null || now - orderCreatedAt >= COMPLETE_BUTTON_DELAY_MS;
+
+  // Wake up once the delay has passed so the button appears on its own.
+  useEffect(() => {
+    if (orderCreatedAt === null) return;
+    const remaining = orderCreatedAt + COMPLETE_BUTTON_DELAY_MS - Date.now();
+    if (remaining <= 0) {
+      setNow(Date.now());
+      return;
+    }
+    const timer = setTimeout(() => setNow(Date.now()), remaining);
+    return () => clearTimeout(timer);
+  }, [orderCreatedAt]);
 
   const goToStep = (target: Step) => {
     setValidationError(null);
@@ -512,8 +541,15 @@ export default function PublicIntakeForm({
       setOrderResult(created);
       setPaymentCode(created.paymentCode);
       setSubmittedKey(orderKey);
+      setNow(Date.now());
+      setOrderCreatedAt(Date.now());
       setStep(3);
-    } catch {
+    } catch (error) {
+      // The deadline passed while the visitor was filling in the form.
+      if (error instanceof HttpError && error.status === 409) {
+        setIsIntakeOpen(false);
+        return;
+      }
       setValidationError("Bestillingen kunne ikke oprettes.");
     } finally {
       setIsSubmitting(false);
@@ -530,6 +566,7 @@ export default function PublicIntakeForm({
     setOrderResult(null);
     setPaymentCode(null);
     setSubmittedKey(null);
+    setOrderCreatedAt(null);
     setTreeCount(1);
     setSenderName("");
     setSenderPhoneNumber("");
@@ -576,6 +613,17 @@ export default function PublicIntakeForm({
           <p className="text-sm text-red-600">
             Dette kampagneområde er ikke tilgængeligt.
           </p>
+        ) : !isIntakeOpen && !orderResult ? (
+          <div
+            role="status"
+            className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900"
+          >
+            <p className="font-semibold">Vi tager desværre ikke flere bestillinger</p>
+            <p className="mt-1 text-sm">
+              Fristen for at bestille afhentning af juletræer er udløbet. Tak for
+              interessen – vi håber at se dig igen næste år!
+            </p>
+          </div>
         ) : (
           <div>
             <Stepper current={step} onSelect={goToStep} />
@@ -819,13 +867,15 @@ export default function PublicIntakeForm({
 
                 <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
                   {backButton(2)}
-                  <button
-                    type="button"
-                    onClick={handleCompleteOrder}
-                    className="w-full rounded-lg bg-green-700 px-4 py-3 text-base font-medium text-white sm:w-auto"
-                  >
-                    Afslut bestilling
-                  </button>
+                  {completeButtonVisible && (
+                    <button
+                      type="button"
+                      onClick={handleCompleteOrder}
+                      className="w-full rounded-lg bg-green-700 px-4 py-3 text-base font-medium text-white sm:w-auto"
+                    >
+                      Afslut bestilling
+                    </button>
+                  )}
                 </div>
               </div>
             )}

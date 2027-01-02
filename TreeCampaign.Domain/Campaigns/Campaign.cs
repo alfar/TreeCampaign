@@ -73,6 +73,9 @@ public sealed class Campaign
         LastOrderDateTime = lastOrderDateTime;
     }
 
+    /// <summary>Public intake is open until <see cref="LastOrderDateTime"/> has passed; no deadline means always open.</summary>
+    public bool IsIntakeOpenAt(DateTimeOffset now) => LastOrderDateTime is null || now <= LastOrderDateTime;
+
     public int CalculateTreeCount(decimal amount) => (int)Math.Floor(amount / EffectivePricePerTree.Value);
 
     private static string? NormalizeTitle(string? title) => string.IsNullOrWhiteSpace(title) ? null : title.Trim();

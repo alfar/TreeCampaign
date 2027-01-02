@@ -244,6 +244,9 @@ export interface CampaignSummary {
   id: string;
   territoryId: string | null;
   pricePerTree?: number | null;
+  lastOrderDateTime?: string | null;
+  // Decided by the server clock; undefined (older API) is treated as open.
+  isIntakeOpen?: boolean;
 }
 
 export interface ResolvedStreetSectionAddress {
